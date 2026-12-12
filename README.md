@@ -1,6 +1,7 @@
 # MTR Line Status for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![CI](https://github.com/Wereling1992/ha-mtr-line-status/actions/workflows/ci.yml/badge.svg)](https://github.com/Wereling1992/ha-mtr-line-status/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/Wereling1992/ha-mtr-line-status.svg)](https://github.com/Wereling1992/ha-mtr-line-status/releases)
 [![License](https://img.shields.io/github/license/Wereling1992/ha-mtr-line-status.svg)](LICENSE)
 
