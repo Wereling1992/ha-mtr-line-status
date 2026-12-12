@@ -18,4 +18,8 @@ LINES = {
     "TML": ("Tuen Ma Line", "屯馬綫", "#9A3B26"),
 }
 
+# Possible values of the line status sensor. Kept in English lower case so
+# automations can compare strings safely; intentionally not translated.
+STATUS_OPTIONS = ["green", "yellow", "red", "grey", "unknown"]
+
 STATUS_URL = "https://www.mtr.com.hk/alert/ryg_line_status_lite.xml"

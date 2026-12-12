@@ -12,6 +12,11 @@ from .coordinator import MTRDataUpdateCoordinator
 PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload the entry so option changes (scan interval) take effect."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up MTR Line Status from a config entry."""
     scan_interval = entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
@@ -23,6 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
 

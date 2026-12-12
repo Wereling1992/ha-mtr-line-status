@@ -54,8 +54,8 @@ class MTRConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return MTROptionsFlowHandler()
 
 
-class MTROptionsFlowHandler(config_entries.OptionsFlowWithReload):
-    """Handle options (auto-reloads on change)."""
+class MTROptionsFlowHandler(config_entries.OptionsFlow):
+    """Handle options; a config entry update listener reloads the entry."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

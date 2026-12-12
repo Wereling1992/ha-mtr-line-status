@@ -17,6 +17,38 @@ from .const import DOMAIN, LINES, STATUS_URL
 _LOGGER = logging.getLogger(__name__)
 
 
+def _clean_text(value: str | None) -> str:
+    """Collapse whitespace in a feed text node."""
+    return " ".join(value.split()) if value else ""
+
+
+def _parse_messages(line_elem: ET.Element) -> str | None:
+    """Return the delay messages of a line, or ``None`` when there are none.
+
+    The live feed sends an empty ``<messages/>`` while all lines are green, so
+    the incident structure is unverified. Handle text, children and a mix of
+    both without assuming any shape.
+    """
+    messages_elem = line_elem.find("messages")
+    if messages_elem is None:
+        return None
+
+    children = list(messages_elem)
+    if children:
+        parts = []
+        if _clean_text(messages_elem.text):
+            parts.append(_clean_text(messages_elem.text))
+        for child in children:
+            text = _clean_text("".join(child.itertext()))
+            if text:
+                parts.append(text)
+        joined = " | ".join(parts)
+        return joined or None
+
+    text = _clean_text(messages_elem.text)
+    return text or None
+
+
 class MTRDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Class to manage fetching MTR line status data."""
 
@@ -95,7 +127,7 @@ class MTRDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             name_en_elem = line_elem.find("line_name")
             name_zh_elem = line_elem.find("line_name_tc")
 
-            result["lines"][code] = {
+            line_data: dict[str, Any] = {
                 "status": status,
                 "color": color,
                 "name_en": (
@@ -109,6 +141,10 @@ class MTRDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     else LINES[code][1]
                 ),
             }
+            messages = _parse_messages(line_elem)
+            if messages:
+                line_data["messages"] = messages
+            result["lines"][code] = line_data
 
         for code, (name_en, name_zh, color) in LINES.items():
             if code not in result["lines"]:
