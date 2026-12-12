@@ -90,10 +90,11 @@ async def test_user_flow_rejects_out_of_range_interval() -> None:
 
 
 def _make_options_flow(options: dict[str, Any]) -> MTROptionsFlowHandler:
-    flow = MTROptionsFlowHandler()
+    entry = FakeEntry(options)
+    flow = MTROptionsFlowHandler(entry)
     flow.handler = "entry1"
     hass = FakeHass()
-    hass.config_entries.async_get_known_entry = lambda _entry_id: FakeEntry(options)
+    hass.config_entries.async_get_known_entry = lambda _entry_id: entry
     flow.hass = hass
     return flow
 
@@ -102,7 +103,11 @@ def _make_options_flow(options: dict[str, Any]) -> MTROptionsFlowHandler:
 async def test_options_flow_is_plain_options_flow_and_saves_interval() -> None:
     from homeassistant import config_entries
 
-    assert not issubclass(MTROptionsFlowHandler, config_entries.OptionsFlowWithReload)
+    # OptionsFlowWithReload only exists on newer Home Assistant releases, so
+    # guard the check to keep the oldest supported HA job green.
+    with_reload = getattr(config_entries, "OptionsFlowWithReload", None)
+    assert with_reload is None or not issubclass(MTROptionsFlowHandler, with_reload)
+    assert issubclass(MTROptionsFlowHandler, config_entries.OptionsFlow)
 
     flow = _make_options_flow({"scan_interval": 120})
     form = await flow.async_step_init()

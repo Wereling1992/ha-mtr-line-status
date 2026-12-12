@@ -51,11 +51,27 @@ class MTRConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
         """Create the options flow."""
-        return MTROptionsFlowHandler()
+        return MTROptionsFlowHandler(config_entry)
 
 
 class MTROptionsFlowHandler(config_entries.OptionsFlow):
     """Handle options; a config entry update listener reloads the entry."""
+
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """Keep the entry from the options flow factory.
+
+        ``OptionsFlow.config_entry`` only exists from Home Assistant 2024.4
+        onwards, while this integration supports 2024.3.
+        """
+        super().__init__()
+        self._entry = config_entry
+
+    @property
+    def _options_entry(self) -> config_entries.ConfigEntry:
+        """Return the config entry on every supported Home Assistant release."""
+        if self._entry is not None:
+            return self._entry
+        return self.config_entry  # type: ignore[attr-defined, no-any-return]
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -70,7 +86,7 @@ class MTROptionsFlowHandler(config_entries.OptionsFlow):
                 {
                     vol.Optional(
                         "scan_interval",
-                        default=self.config_entry.options.get(
+                        default=self._options_entry.options.get(
                             "scan_interval", DEFAULT_SCAN_INTERVAL
                         ),
                     ): vol.All(vol.Coerce(int), vol.Range(min=30, max=600)),
