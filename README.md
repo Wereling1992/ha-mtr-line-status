@@ -94,7 +94,7 @@ The integration creates one device, *MTR Line Status* (manufacturer: MTR Corpora
 
 The `messages` attribute is a single string. If the feed contains several messages they are joined with ` | `. It is omitted entirely when there is nothing to report, so automations can test for its presence.
 
-## Automation Examples
+## Automation Example
 
 Notify when the Tseung Kwan O Line turns red:
 
